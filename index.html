@@ -79,6 +79,31 @@
       .tab.tab-small { display: inline-flex; flex-direction: column; align-items: center; justify-content: center; padding: 4px 14px; line-height: 1.15; gap: 1px; margin-left: auto; flex: none; }
       .tab.tab-small .tab-l1 { display: block; font-size: 11.5px; line-height: 1.15; white-space: nowrap; }
       .tab.tab-small .tab-l2 { display: block; font-size: 9.5px; line-height: 1.15; white-space: nowrap; }
+      /* desktop: all 8 tabs must fit the container with nothing clipped —
+         no sideways scrolling up here; instead the tab padding/gap (and,
+         at narrower desktop widths, the font size) step down so every
+         label stays fully visible on one line, 发布记录 still hugging
+         the right end via its margin-left:auto. Phones (<=640px) keep
+         the horizontally scrolling tab bar above, untouched. */
+      @media (min-width: 641px) {
+        .tabs { overflow-x: visible; touch-action: auto; gap: 2px; }
+        .tab { padding: 10px 10px; }
+        .tab.tab-small { padding: 4px 10px; }
+      }
+      @media (min-width: 641px) and (max-width: 900px) {
+        .tab { font-size: 14.5px; padding: 10px 8px; }
+        .tab.tab-small { padding: 4px 8px; }
+      }
+      @media (min-width: 641px) and (max-width: 780px) {
+        .tab { font-size: 13.5px; padding: 10px 6px; }
+        .tab.tab-small { padding: 4px 6px; }
+        .tab.tab-small .tab-l1 { font-size: 11px; }
+        .tab.tab-small .tab-l2 { font-size: 9px; }
+      }
+      @media (min-width: 641px) and (max-width: 680px) {
+        .tab { font-size: 12px; padding: 10px 4px; }
+        .tab.tab-small { padding: 4px 4px; }
+      }
 
       /* changelog tab (static release notes, newest first) */
       .cl-entry { background: var(--card); border-radius: 14px; box-shadow: var(--shadow); padding: 16px 18px; margin-bottom: 12px; }
@@ -508,43 +533,29 @@
       }
       .empty-note { color: var(--sub); font-size: 13.5px; padding: 14px 2px; }
 
-      /* last play session */
+      /* play-history rows: the Skill 明细 row shape — a narrow left column
+         (here the play time, styled like .sk-no), a stacked middle block
+         (title + HOT tag / artist / short diff badge + Lv, mirroring
+         .sk-title / .sk-artist / .badge) and a right-aligned right block
+         (bold rate where the Skill value sits, then score · Rank · FC).
+         One structure at every width, desktop and phone alike. */
       .lp-list { background: var(--card); border-radius: 14px; box-shadow: var(--shadow); padding: 6px 16px; }
-      .lp-row { display: flex; align-items: center; justify-content: space-between; gap: 6px 14px; flex-wrap: nowrap; padding: 9px 0; border-bottom: 1px solid var(--line); }
+      .lp-row { display: flex; align-items: flex-start; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); }
       .lp-row:last-child { border-bottom: 0; }
-      .lp-left { display: flex; align-items: baseline; gap: 9px; flex: 1 1 auto; min-width: 0; }
-      /* right group (rate · score · rank · FC) never wraps or shrinks; the title column gives way */
-      .lp-right { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex: 0 0 auto; flex-wrap: nowrap; white-space: nowrap; margin-left: auto; }
-      .lp-row .bd-short { display: none; }
-      /* phones: two-line rows — line 1 is time + title, the title taking the whole
-         remaining width and wrapping at word boundaries (never letter by letter);
-         line 2 holds badge · Lv on the left and the rate · score · rank · FC
-         group right-aligned at the row's right edge. display:contents flattens
-         the left group so the DOM order (time, title, badge, Lv) becomes the
-         flex order and the title's flex-basis reserves line 1 for time + title
-         alone; the right group stays a real flex item that grows to fill the
-         rest of line 2 and pushes its contents to the right end. */
-      @media (max-width: 640px) {
-        .lp-row { flex-wrap: wrap; justify-content: flex-start; row-gap: 5px; column-gap: 8px; padding: 9px 0; }
-        .lp-left { display: contents; }
-        .lp-right { flex: 1 1 auto; margin-left: auto; }
-        .lp-row .lp-time { font-size: 11px; }
-        .lp-row .lp-title { font-size: 13.5px; flex: 1 1 calc(100% - 48px); overflow-wrap: break-word; }
-        .lp-row .lp-meta { font-size: 11px; }
-        .lp-row .lp-rate { font-size: 12.5px; flex: none; white-space: nowrap; }
-        .lp-row .lp-score { font-size: 11px; flex: none; white-space: nowrap; }
-        .lp-row .badge { font-size: 9.5px; padding: 1.5px 4px; }
-        .lp-row .rank { font-size: 11px; padding: 1px 5px; flex: none; }
-        .lp-row .fc-tag { font-size: 9.5px; padding: 1.5px 5px; }
-        .lp-row .bd-full { display: none; }
-        .lp-row .bd-short { display: inline; }
+      .lp-time { color: var(--faint); font-size: 13.5px; font-variant-numeric: tabular-nums; flex: none; padding-top: 2px; }
+      .lp-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+      .lp-title { font-weight: 700; font-size: 15px; line-height: 1.35; min-width: 0; overflow-wrap: anywhere; }
+      .lp-artist { color: var(--faint); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+      .lp-dline { display: flex; align-items: center; gap: 7px; margin-top: 1px; }
+      .lp-lv { color: var(--sub); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .lp-right { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; text-align: right; }
+      .lp-rate { font-weight: 800; font-size: 15px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .lp-rline { display: flex; align-items: center; justify-content: flex-end; gap: 7px; flex-wrap: nowrap; white-space: nowrap; }
+      .lp-score { color: var(--sub); font-size: 13.5px; font-variant-numeric: tabular-nums; }
+      @media (max-width: 600px) {
+        .lp-rate { font-size: 13.5px; }
+        .lp-score { font-size: 12.5px; }
       }
-      .lp-time { color: var(--faint); font-size: 13px; font-variant-numeric: tabular-nums; flex: none; }
-      .lp-title { font-weight: 700; font-size: 15px; min-width: 0; overflow-wrap: anywhere; }
-      .lp-left .badge, .lp-left .lp-meta { flex: none; white-space: nowrap; }
-      .lp-meta { color: var(--sub); font-size: 13px; font-variant-numeric: tabular-nums; }
-      .lp-rate { font-weight: 800; font-variant-numeric: tabular-nums; }
-      .lp-score { color: var(--sub); font-variant-numeric: tabular-nums; }
       .fc-tag { display: inline-block; background: var(--green); color: #fff; font-size: 10.5px; font-weight: 800; border-radius: 4px; padding: 1.5px 6px; letter-spacing: 0.05em; }
       .exc-tag { display: inline-block; background: #f2b705; color: #4a3400; font-size: 10.5px; font-weight: 800; border-radius: 4px; padding: 1.5px 6px; letter-spacing: 0.05em; }
       .rk-tag { display: inline-block; font-size: 10.5px; font-weight: 800; border-radius: 4px; padding: 1.5px 6px; letter-spacing: 0.05em; }
@@ -567,6 +578,21 @@
       .hist-controls .rank-snap-wrap { margin-left: 0; }
       .hist-summary { color: var(--sub); font-size: 13.5px; margin: 0 2px 12px; font-variant-numeric: tabular-nums; }
       .hist-summary b { color: var(--ink); font-weight: 800; }
+
+      /* history tab on desktop: the list becomes a true table in the exact
+         shape of the Skill 明细 tables — same .sk-table shell, .sk-row grid
+         rhythm, head row and cell styles, widened only where the extra
+         columns need the room (# / 时间 / 曲目 / 难度 / Lv / 达成率 / Skill / 分数).
+         At phone width the tab falls back to the shared stacked .lp-list
+         rows (the .hist-mob copy), which is also what the overview
+         上次游玩记录 modal always uses. */
+      .hp-row { grid-template-columns: 26px 42px minmax(0, 1fr) 48px 42px 132px 74px 86px; }
+      .hp-row.head > div { display: flex; align-items: center; min-height: 32px; }
+      .hp-time { color: var(--faint); font-size: 13.5px; font-variant-numeric: tabular-nums; white-space: nowrap; }
+      .hp-score { font-weight: 800; font-size: 15px; font-variant-numeric: tabular-nums; text-align: right; white-space: nowrap; }
+      .hp-row.head .hp-score-h { justify-content: flex-end; text-align: right; }
+      @media (max-width: 600px) { .hist-desk { display: none; } }
+      @media (min-width: 601px) { .hist-mob { display: none; } }
 
       /* rec tabs */
       .rec-table { background: var(--card); border-radius: 14px; box-shadow: var(--shadow); padding: 6px 14px; }
@@ -824,6 +850,16 @@
         <section id="tab-rec9000" hidden></section>
         <section id="tab-ranking" hidden></section>
         <section id="tab-changelog" hidden>
+          <article class="cl-entry">
+            <h2 class="cl-date">2026-12-03 <span class="cl-tag">· 历史表格与全站统一</span></h2>
+            <ul class="cl-list">
+              <li>历史游玩记录桌面端改为与 Skill 明细同款表格：表头 # / 时间 / 曲目 / 难度 / Lv / 达成率 / Skill / 分数，Skill 列按达成率现算并带单曲色点，分数列在最右。</li>
+              <li>表头可点击排序：时间 / Lv / 达成率 / Skill / 分数 五列可切换升降序，默认时间正序。</li>
+              <li>游玩记录行与 Skill 明细行式统一（时间保留在最左，含上次游玩记录弹层与手机端）。</li>
+              <li>全站 Rank/FC 徽章统一为 Skill 明细标准：FC 时合并为单个「SS/FC」徽章，不再拆成两个。</li>
+              <li>桌面端标签栏收紧间距，8 个页签完整显示、「发布记录」不再被截断。</li>
+            </ul>
+          </article>
           <article class="cl-entry">
             <h2 class="cl-date">2026-12-03 17:04 <span class="cl-tag">· 历史记录页签与排版优化</span></h2>
             <ul class="cl-list">
@@ -1178,24 +1214,80 @@
           : { date: "", weekday: "", plays: [], pendingNote: "暂无游玩记录" };
       });
       /* one play-history row, shared by the overview stat modal and the
-         历史游玩记录 tab so both render identically (incl. the phone
-         two-line layout in the .lp-row CSS) */
-      var LP_DIFF_SHORT = { BASIC: "BAS", ADVANCED: "ADV", EXTREME: "EXT", MASTER: "MAS" };
+         历史游玩记录 tab so both render identically. The row mirrors the
+         Skill 明细 row: time in the .sk-no slot, then a stacked block of
+         title (+ HOT tag) / artist / short diff badge + Lv, and on the
+         right the bold rate where the Skill value sits above the
+         right-aligned score · Rank/FC line. Artist and HOT come from
+         the song catalogue, looked up by title (first entry wins when a
+         title appears more than once); a title with no catalogue entry
+         simply renders without the artist line and the HOT tag. */
+      var songByTitle = {};
+      songs.forEach(function (s) { if (!songByTitle[s[0]]) songByTitle[s[0]] = s; });
+      /* the play rows' Rank badge, on the Skill 明细 standard (skMark):
+         a 100% play shows the gold EXCELLENT badge first, an FC play
+         merges Rank and FC into one green "Rank/FC" badge, anything
+         else is a plain Rank badge — never a Rank badge with a
+         separate FC badge beside it */
+      function lpMark(r) {
+        if (parseFloat(r[4]) >= 100) return '<span class="exc-tag">EXCELLENT</span>';
+        if (r[7]) return '<span class="fc-tag">' + r[6] + "/FC</span>";
+        return '<span class="rk-tag ' + r[6] + '">' + r[6] + "</span>";
+      }
       function lpRowHtml(r) {
-        return '<div class="lp-row"><span class="lp-left"><span class="lp-time">' + r[0] + '</span>' +
-          '<span class="lp-title">' + esc(r[1]) + '</span>' +
-          '<span class="badge ' + r[2] + '"><span class="bd-full">' + r[2] + '</span><span class="bd-short">' + LP_DIFF_SHORT[r[2]] + '</span></span>' +
-          '<span class="lp-meta">Lv ' + r[3] + '</span></span>' +
+        var s = songByTitle[r[1]];
+        return '<div class="lp-row"><span class="lp-time">' + r[0] + '</span>' +
+          '<span class="lp-main"><span class="lp-title">' + esc(r[1]) + (s && s[4] === 1 ? ' <span class="hot-tag">HOT</span>' : "") + '</span>' +
+          (s && s[1] ? '<span class="lp-artist">' + esc(s[1]) + '</span>' : "") +
+          '<span class="lp-dline"><span class="badge ' + r[2] + '">' + DIFF_SHORT[DIFF_NAME.indexOf(r[2])] + '</span>' +
+          '<span class="lp-lv">Lv ' + r[3] + '</span></span></span>' +
           '<span class="lp-right"><span class="lp-rate">' + r[4] + '</span>' +
-          '<span class="lp-score">' + r[5] + '</span>' +
-          '<span class="rank ' + r[6] + '">' + r[6] + '</span>' +
-          (r[7] ? '<span class="fc-tag">FC</span>' : "") +
-        "</span></div>";
+          '<span class="lp-rline"><span class="lp-score">' + r[5] + '</span>' +
+          lpMark(r) +
+        "</span></span></div>";
+      }
+      /* one play's Skill from its own rate and Lv: the site formula
+         trunc2(rate/100 × Lv × 20), shared by the row renderer and the
+         history table's Skill sort key */
+      function hpSkill(r) {
+        return Math.floor(parseFloat(r[4]) / 100 * parseFloat(r[3]) * 20 * 100 + 1e-9) / 100;
+      }
+      /* one play-history row in the desktop table form used by the
+         历史游玩记录 tab above 600px: a literal .sk-row, cell for cell —
+         序号 in the .sk-no slot, the play time next (gray, tabular), the
+         .sk-title block (bold title + HOT tag, artist under it), the short
+         diff badge, the bare Lv number, rate + the merged Rank/FC badge
+         in .sk-rate, the play's own Skill in .sk-skill exactly as the
+         Skill 明细 tables render it (name-colour dot + value, computed
+         from this play's rate and Lv with the site formula
+         trunc2(rate/100 × Lv × 20)), and
+         the score right-aligned at the far right. i is the
+         row's position in the day's chronological order (1-based). */
+      function hpRowHtml(r, i) {
+        var s = songByTitle[r[1]];
+        var sk = hpSkill(r);
+        return '<div class="sk-row hp-row">' +
+          '<div class="sk-no">' + (i + 1) + "</div>" +
+          '<div class="hp-time">' + r[0] + "</div>" +
+          '<div class="sk-title"><div class="t">' + esc(r[1]) + (s && s[4] === 1 ? ' <span class="hot-tag">HOT</span>' : "") + "</div>" +
+          (s && s[1] ? '<div class="sk-artist">' + esc(s[1]) + "</div>" : "") + "</div>" +
+          '<div class="sk-diff"><span class="badge ' + r[2] + '">' + DIFF_SHORT[DIFF_NAME.indexOf(r[2])] + "</span></div>" +
+          '<div class="sk-lv">' + r[3] + "</div>" +
+          '<div class="sk-rate"><b>' + r[4] + '</b>' + lpMark(r) + "</div>" +
+          '<div class="sk-skill">' + colorDot(sk) + sk.toFixed(2) + "</div>" +
+          '<div class="hp-score">' + r[5] + "</div>" +
+        "</div>";
       }
 
       /* ================= HISTORY TAB ================= */
       /* selected history date per mode; null = latest day */
       var histDateSel = { DM: null, GF: null };
+      /* desktop-table sort, on the Skill 明细 pattern: clicking a sortable
+         header switches to that key descending, clicking it again flips
+         to ascending; the default is time ascending (the day's
+         chronological order), and picking another date resets to it.
+         Only 时间 / Lv / 达成率 / Skill / 分数 sort; 曲目 and 难度 don't. */
+      var histSort = { key: "time", dir: 1 };
       function renderHistory() {
         var mode = state.mode;
         var el = document.getElementById("tab-history");
@@ -1217,14 +1309,49 @@
         plays.forEach(function (r) { if (r[7]) fcN++; if (parseFloat(r[4]) >= 100) excN++; });
         var summary = "共 <b>" + plays.length + "</b> 条 · FC <b>" + fcN + "</b> 条" +
           (excN ? " · EXCELLENT <b>" + excN + "</b> 条" : "");
+        /* desktop rows carry their chronological number (the # cell) and
+           sort by the active key with that number as the tiebreak, the
+           same arrangement as the Skill 明细 tables; the phone list
+           below always stays in plain chronological order */
+        var hKeyF = {
+          time: function (x) { return x.r[0]; },
+          lv: function (x) { return parseFloat(x.r[3]); },
+          rate: function (x) { return parseFloat(x.r[4]); },
+          skill: function (x) { return hpSkill(x.r); },
+          score: function (x) { return parseInt(x.r[5].replace(/,/g, ""), 10); }
+        };
+        var dRows = plays.map(function (r, i) { return { r: r, no: i + 1 }; });
+        dRows.sort(function (a, b) {
+          var ka = hKeyF[histSort.key](a), kb = hKeyF[histSort.key](b);
+          var d = (typeof ka === "string" ? (ka < kb ? -1 : ka > kb ? 1 : 0) : ka - kb) * histSort.dir;
+          return d || a.no - b.no;
+        });
+        var hArrow = function (k) { return histSort.key === k ? (histSort.dir === -1 ? " ▼" : " ▲") : ""; };
+        var hBtn = function (k, label) {
+          return '<button type="button" data-hk="' + k + '" class="' + (histSort.key === k ? "sorted" : "") + '">' + label + hArrow(k) + "</button>";
+        };
         el.innerHTML =
           '<div class="hist-controls"><span class="rank-snap-wrap"><label class="rank-snap-label" for="histDateSel">日期</label>' +
           '<select class="rank-snap-sel" id="histDateSel">' + opts + "</select></span></div>" +
           '<p class="hist-summary">' + summary + "</p>" +
-          '<div class="lp-list">' + plays.map(lpRowHtml).join("") + "</div>";
+          '<div class="sk-table hist-desk"><div class="sk-row hp-row head">' +
+          "<div>#</div><div>" + hBtn("time", "时间") + "</div><div>曲目</div><div>难度</div>" +
+          "<div>" + hBtn("lv", "Lv") + "</div><div>" + hBtn("rate", "达成率") + "</div><div>" + hBtn("skill", "Skill") + "</div>" +
+          '<div class="hp-score-h">' + hBtn("score", "分数") + "</div></div>" +
+          dRows.map(function (x) { return hpRowHtml(x.r, x.no - 1); }).join("") + "</div>" +
+          '<div class="lp-list hist-mob">' + plays.map(lpRowHtml).join("") + "</div>";
         document.getElementById("histDateSel").addEventListener("change", function () {
           histDateSel[mode] = this.value;
+          histSort = { key: "time", dir: 1 };
           renderHistory();
+        });
+        el.querySelectorAll(".hp-row.head button").forEach(function (btn) {
+          btn.addEventListener("click", function () {
+            var k = btn.getAttribute("data-hk");
+            if (histSort.key === k) histSort.dir = -histSort.dir;
+            else histSort = { key: k, dir: -1 };
+            renderHistory();
+          });
         });
       }
       var openBands = {};

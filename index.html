@@ -215,12 +215,18 @@
       .md-note { margin: 0; padding: 7px 0 1px; color: var(--sub); font-size: 12.5px; line-height: 1.6; }
       .md-note b { color: var(--ink); font-variant-numeric: tabular-nums; }
       .md-title { font-weight: 700; flex: 1 1 180px; min-width: 0; overflow-wrap: anywhere; }
+      /* song rows in the stat modals: bold title with the artist in small
+         gray text directly beneath it, mirroring the play rows (.lp-artist) */
+      .md-tblock { display: flex; flex-direction: column; flex: 1 1 180px; min-width: 0; }
+      .md-tblock .md-title { flex: none; }
+      .md-artist { color: var(--faint); font-size: 12.5px; margin-top: 1px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
       .md-meta { color: var(--sub); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
       .md-rate { font-weight: 800; font-variant-numeric: tabular-nums; }
       /* FC list rows: right meta group (badge · Lv · rate) never wraps or shrinks; the title column gives way */
       .md-right { display: inline-flex; align-items: center; gap: 8px; flex: 0 0 auto; white-space: nowrap; margin-left: auto; }
       .md-row.fc-row { flex-wrap: nowrap; }
       .md-row.fc-row .md-title { flex: 1 1 auto; }
+      .md-row.fc-row .md-tblock { flex: 1 1 auto; }
       .md-fail { color: var(--red-ink); font-weight: 800; font-size: 12px; letter-spacing: 0.04em; }
       .md-group { color: var(--sub); font-size: 13px; font-weight: 800; letter-spacing: 0.06em; margin: 16px 0 2px; padding-top: 12px; border-top: 1px solid var(--line); }
       .md-group:first-child { margin-top: 6px; padding-top: 0; border-top: 0; }
@@ -535,9 +541,10 @@
 
       /* play-history rows: the Skill 明细 row shape — a narrow left column
          (here the play time, styled like .sk-no), a stacked middle block
-         (title + HOT tag / artist / short diff badge + Lv, mirroring
-         .sk-title / .sk-artist / .badge) and a right-aligned right block
-         (bold rate where the Skill value sits, then score · Rank · FC).
+         (title + HOT tag / artist, mirroring .sk-title / .sk-artist) and a
+         right-aligned right block whose first line runs short diff badge ·
+         Lv · bold rate · Rank/FC (the stat-modal row order), with the score
+         alone, right-aligned, on the second line.
          One structure at every width, desktop and phone alike. */
       .lp-list { background: var(--card); border-radius: 14px; box-shadow: var(--shadow); padding: 6px 16px; }
       .lp-row { display: flex; align-items: flex-start; gap: 10px; padding: 9px 0; border-bottom: 1px solid var(--line); }
@@ -546,7 +553,6 @@
       .lp-main { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
       .lp-title { font-weight: 700; font-size: 15px; line-height: 1.35; min-width: 0; overflow-wrap: anywhere; }
       .lp-artist { color: var(--faint); font-size: 12.5px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
-      .lp-dline { display: flex; align-items: center; gap: 7px; margin-top: 1px; }
       .lp-lv { color: var(--sub); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
       .lp-right { flex: none; display: flex; flex-direction: column; align-items: flex-end; gap: 3px; text-align: right; }
       .lp-rate { font-weight: 800; font-size: 15px; font-variant-numeric: tabular-nums; white-space: nowrap; }
@@ -850,6 +856,14 @@
         <section id="tab-rec9000" hidden></section>
         <section id="tab-ranking" hidden></section>
         <section id="tab-changelog" hidden>
+          <article class="cl-entry">
+            <h2 class="cl-date">2026-12-03 <span class="cl-tag">· 弹层信息补全与折叠修复</span></h2>
+            <ul class="cl-list">
+              <li>游玩记录行右侧改排：难度徽章移到右侧第一行（徽章 · Lv · 达成率 · SS/FC 合并徽章，顺序与其它弹层一致），分数单独放第二行。</li>
+              <li>Excellent / FC / 旧版继承 / 打了没过 / 还没打的曲目 五个弹层的歌曲行补上作曲家（曲名下方灰色小字）。</li>
+              <li>修复难度覆盖展开/收起时页面跳回顶部的问题，现在点击时画面位置保持不动。</li>
+            </ul>
+          </article>
           <article class="cl-entry">
             <h2 class="cl-date">2026-12-03 <span class="cl-tag">· 历史表格与全站统一</span></h2>
             <ul class="cl-list">
@@ -1216,9 +1230,9 @@
       /* one play-history row, shared by the overview stat modal and the
          历史游玩记录 tab so both render identically. The row mirrors the
          Skill 明细 row: time in the .sk-no slot, then a stacked block of
-         title (+ HOT tag) / artist / short diff badge + Lv, and on the
+         title (+ HOT tag) / artist, and on the
          right the bold rate where the Skill value sits above the
-         right-aligned score · Rank/FC line. Artist and HOT come from
+         right-aligned short diff badge · Lv · score · Rank/FC line. Artist and HOT come from
          the song catalogue, looked up by title (first entry wins when a
          title appears more than once); a title with no catalogue entry
          simply renders without the artist line and the HOT tag. */
@@ -1239,12 +1253,12 @@
         return '<div class="lp-row"><span class="lp-time">' + r[0] + '</span>' +
           '<span class="lp-main"><span class="lp-title">' + esc(r[1]) + (s && s[4] === 1 ? ' <span class="hot-tag">HOT</span>' : "") + '</span>' +
           (s && s[1] ? '<span class="lp-artist">' + esc(s[1]) + '</span>' : "") +
-          '<span class="lp-dline"><span class="badge ' + r[2] + '">' + DIFF_SHORT[DIFF_NAME.indexOf(r[2])] + '</span>' +
-          '<span class="lp-lv">Lv ' + r[3] + '</span></span></span>' +
-          '<span class="lp-right"><span class="lp-rate">' + r[4] + '</span>' +
-          '<span class="lp-rline"><span class="lp-score">' + r[5] + '</span>' +
+          '</span>' +
+          '<span class="lp-right"><span class="lp-rline"><span class="badge ' + r[2] + '">' + DIFF_SHORT[DIFF_NAME.indexOf(r[2])] + '</span>' +
+          '<span class="lp-lv">Lv ' + r[3] + '</span>' +
+          '<span class="lp-rate">' + r[4] + '</span>' +
           lpMark(r) +
-        "</span></span></div>";
+          '</span><span class="lp-score">' + r[5] + '</span></span></div>';
       }
       /* one play's Skill from its own rate and Lv: the site formula
          trunc2(rate/100 × Lv × 20), shared by the row renderer and the
@@ -2056,8 +2070,34 @@
         document.querySelectorAll(".band-head").forEach(function (btn) {
           btn.addEventListener("click", function () {
             var k = btn.getAttribute("data-band");
-            openBands[k] = !openBands[k];
-            renderOverview();
+            var willOpen = !openBands[k];
+            openBands[k] = willOpen;
+            /* Toggle this band in place instead of re-rendering the whole
+               overview: rebuilding #tab-overview via innerHTML collapses
+               the page height for a moment and the browser clamps the
+               scroll position back to the top, so every fold/unfold used
+               to throw the reader to the top of the page. Mutating only
+               this band's detail panel keeps the clicked row — and the
+               scroll position — exactly where they were. The detail's
+               .br-tip popovers are delegated on document, so a panel
+               inserted here needs no extra wiring. */
+            var bandEl = btn.parentNode;
+            if (!bandEl) { renderOverview(); return; }
+            bandEl.classList.toggle("open", willOpen);
+            var detail = bandEl.querySelector(".band-detail");
+            if (willOpen) {
+              if (!detail) {
+                var bk = parseFloat(k.split(":")[1]);
+                var b = bandStatsFor(mode, bk);
+                if (b.total) {
+                  var tmp = document.createElement("div");
+                  tmp.innerHTML = bandDetailHtml(bk, b);
+                  if (tmp.firstChild) bandEl.appendChild(tmp.firstChild);
+                }
+              }
+            } else if (detail) {
+              detail.parentNode.removeChild(detail);
+            }
           });
         });
         document.querySelectorAll(".stat").forEach(function (btn) {
@@ -2073,6 +2113,18 @@
 
       /* ---------- stat detail modal ---------- */
       var RANK_ORDER = { SS: 5, S: 4, A: 3, B: 2, C: 1 };
+      /* stacked title block for the stat modals' song rows: bold title with
+         the artist in small gray text directly beneath it, the play-row
+         format (.lp-title / .lp-artist). The artist comes from the song
+         catalogue — directly by chart si when the row carries one, else by
+         title through songByTitle, the same lookup the play rows use; a
+         song with no catalogue artist renders without the artist line. */
+      function mdTitleBlock(title, artist) {
+        return '<span class="md-tblock"><span class="md-title">' + esc(title) + "</span>" +
+          (artist ? '<span class="md-artist">' + esc(artist) + "</span>" : "") + "</span>";
+      }
+      function mdTitleBySi(si) { return mdTitleBlock(songs[si][0], songs[si][1]); }
+      function mdTitleByName(t) { var s = songByTitle[t]; return mdTitleBlock(t, s ? s[1] : ""); }
       function statDetails(mode) {
         var g = GROUPS[mode];
         var played = {}, unplayed = {};
@@ -2116,7 +2168,7 @@
           });
           var byLvDesc = function (a, b) { return b.maxLv - a.maxLv || byTitle(a.si, b.si); };
           function row(e) {
-            return '<div class="md-row"><span class="md-title">' + esc(songs[e.si][0]) + "</span>" + hotTag(e.si) +
+            return '<div class="md-row">' + mdTitleBySi(e.si) + hotTag(e.si) +
               '<span class="md-meta">最高 Lv ' + e.maxLv.toFixed(2) + "</span></div>";
           }
           function group(label, list) {
@@ -2129,7 +2181,7 @@
         }
         function chartRow(c, extra) {
           var partBadge = mode === "GF" ? ' <span class="badge part">' + PART_NAME[c.part] + "</span>" : "";
-          return '<div class="md-row"><span class="md-title">' + esc(songs[c.si][0]) + "</span>" + hotTag(c.si) + partBadge + " " + badge(c) +
+          return '<div class="md-row">' + mdTitleBySi(c.si) + hotTag(c.si) + partBadge + " " + badge(c) +
             '<span class="md-meta">Lv ' + c.lv.toFixed(2) + "</span>" + (extra || "") + "</div>";
         }
         return {
@@ -2163,7 +2215,7 @@
                 '<p class="md-note">判定方法：详情页 MAX COMBO 与 BEMANIWiki 谱面总音符数一致即为 FC。本作（DELTA）数据可确认 <b>' + FC_DM.length + ' 张谱面</b>（<b>' + fcSongCount + '</b> 首），按难度从大到小：</p>' +
                 FC_DM.map(function (it) {
                   var fr = fcRateByKey[it.t + "|" + it.d + "|" + it.lv];
-                  return '<div class="md-row fc-row"><span class="md-title">' + esc(it.t) + '</span><span class="md-right"><span class="badge ' + it.d + '">' + it.s + '</span><span class="md-meta">Lv ' + it.lv + "</span>" +
+                  return '<div class="md-row fc-row">' + mdTitleByName(it.t) + '<span class="md-right"><span class="badge ' + it.d + '">' + it.s + '</span><span class="md-meta">Lv ' + it.lv + "</span>" +
                     (fr != null ? '<span class="md-rate">' + fr.toFixed(2) + "%</span>" : "") + "</span></div>";
                 }).join("") +
                 '<div class="md-row"><span class="md-title">旧版继承 ' + (PROFILE.records[mode].fc - fcSongCount) + ' 曲</span><span class="md-meta">仅旧版本达成，无法逐曲确认</span></div>'
@@ -2176,7 +2228,7 @@
               : '<p class="md-note">最高 Lv：<b>Lv ' + PROFILE.records[mode].exLv + '</b></p>' +
                 '<p class="md-note">现行数据中达成率 100.00% 可确认的 ' + EXCELLENT_DM.length + ' 首：</p>' +
                 EXCELLENT_DM.map(function (it) {
-                  return '<div class="md-row"><span class="md-title">' + esc(it.t) + '</span><span class="badge ' + it.d + '">' + it.s + '</span><span class="md-meta">Lv ' + it.lv + "</span></div>";
+                  return '<div class="md-row">' + mdTitleByName(it.t) + '<span class="badge ' + it.d + '">' + it.s + '</span><span class="md-meta">Lv ' + it.lv + "</span></div>";
                 }).join("") + '<div class="md-row"><span class="md-title">旧版继承 2 曲</span></div>'
           },
           unplayed: {
@@ -2255,6 +2307,49 @@
       function bandKey(lv) { return lv >= 6 ? Math.floor(lv * 2) / 2 : 0; }
       var BUCKET_NAMES = ["95%+", "90–95", "80–90", "70–80", "<70"];
       function bucketOf(rate) { return rate >= 95 ? 0 : rate >= 90 ? 1 : rate >= 80 ? 2 : rate >= 70 ? 3 : 4; }
+      /* stats for a single band, counted with the exact rules bandsHtml
+         uses — lets the band fold toggle rebuild just one band's detail
+         panel in place (see the .band-head click handler) */
+      function bandStatsFor(mode, kk) {
+        var g = GROUPS[mode];
+        var b = { total: 0, rated: 0, inh: 0, fail: 0, exc: 0, ranks: { SS: 0, S: 0, A: 0, B: 0, C: 0 }, buckets: [0, 0, 0, 0, 0] };
+        charts.forEach(function (c) {
+          if (g.parts.indexOf(c.part) < 0 || bandKey(c.lv) !== kk) return;
+          b.total++;
+          if (c.kind === "rated") {
+            b.rated++; b.ranks[c.rank]++;
+            if (c.rate === 100) b.exc++;
+            b.buckets[bucketOf(c.rate)]++;
+          } else if (c.kind === "inh") { b.inh++; b.ranks[c.rank]++; }
+          else if (c.kind === "fail") b.fail++;
+        });
+        return b;
+      }
+      /* the expanded detail panel for one band (通关汇总 / Rank / 达成率) */
+      function bandDetailHtml(k, b) {
+        var cleared = b.rated + b.inh;
+        var range = k === 0 ? "Lv 6.00 以下" : "Lv " + k.toFixed(2) + " – " + (k + 0.49).toFixed(2);
+        /* Rank row: EXC (rate exactly 100%) leads, split out of SS, so
+           EXC + SS + S + A + B + C still equals the band's cleared
+           total; SS here = 95%<=rate<100% plus inherited SS icons */
+        var ssPure = b.ranks.SS - b.exc;
+        var rankItems = (b.exc > 0 ? '<span class="item br-tip" tabindex="0" data-bk="' + k + '" data-bt="rank" data-bv="EXC"><span class="rank EXC">EXC</span> <b>' + b.exc + "</b></span>" : "") +
+          ["SS", "S", "A", "B", "C"].filter(function (r) { return (r === "SS" ? ssPure : b.ranks[r]) > 0; })
+          .map(function (r) { var n = r === "SS" ? ssPure : b.ranks[r]; return '<span class="item br-tip" tabindex="0" data-bk="' + k + '" data-bt="rank" data-bv="' + r + '"><span class="rank ' + r + '">' + r + "</span> <b>" + n + "</b></span>"; }).join("");
+        var bucketItems = BUCKET_NAMES.map(function (n, i) {
+          return b.buckets[i] > 0
+            ? '<span class="item br-tip" tabindex="0" data-bk="' + k + '" data-bt="bucket" data-bv="' + i + '">' + n + " <b>" + b.buckets[i] + "</b></span>"
+            : '<span class="item">' + n + " <b>" + b.buckets[i] + "</b></span>";
+        }).join("");
+        return '<div class="band-detail"><div class="bd-title">' + range + " · 共 " + fmtInt(b.total) + ' 张谱面</div>' +
+          '<div class="bd-line"><span class="bd-k">通关汇总</span>' +
+            '<span class="item">已通关 <b>' + cleared + '</b></span><span class="item">有达成率 <b>' + b.rated + '</b></span>' +
+            '<span class="item">旧版继承 <b>' + b.inh + '</b></span><span class="item">未通关 <b>' + b.fail + '</b></span>' +
+            '<span class="item">还没打 <b>' + (b.total - cleared - b.fail) + "</b></span></div>" +
+          '<div class="bd-line bd-rank-line"><span class="bd-k">Rank</span>' + (rankItems || '<span class="item">—</span>') + "</div>" +
+          '<div class="bd-line"><span class="bd-k">达成率</span>' + bucketItems + "</div>" +
+        "</div>";
+      }
       function bandsHtml(mode) {
         var g = GROUPS[mode], bands = {};
         charts.forEach(function (c) {
@@ -2295,28 +2390,7 @@
               '<span class="band-count"><b>' + fmtInt(cleared) + "</b> / " + fmtInt(b.total) + " · " + pct + '%</span>' +
               '<span class="band-chev">▸</span>' +
             "</button>";
-          if (open) {
-            /* Rank row: EXC (rate exactly 100%) leads, split out of SS, so
-               EXC + SS + S + A + B + C still equals the band's cleared
-               total; SS here = 95%<=rate<100% plus inherited SS icons */
-            var ssPure = b.ranks.SS - b.exc;
-            var rankItems = (b.exc > 0 ? '<span class="item br-tip" tabindex="0" data-bk="' + k + '" data-bt="rank" data-bv="EXC"><span class="rank EXC">EXC</span> <b>' + b.exc + "</b></span>" : "") +
-              ["SS", "S", "A", "B", "C"].filter(function (r) { return (r === "SS" ? ssPure : b.ranks[r]) > 0; })
-              .map(function (r) { var n = r === "SS" ? ssPure : b.ranks[r]; return '<span class="item br-tip" tabindex="0" data-bk="' + k + '" data-bt="rank" data-bv="' + r + '"><span class="rank ' + r + '">' + r + "</span> <b>" + n + "</b></span>"; }).join("");
-            var bucketItems = BUCKET_NAMES.map(function (n, i) {
-              return b.buckets[i] > 0
-                ? '<span class="item br-tip" tabindex="0" data-bk="' + k + '" data-bt="bucket" data-bv="' + i + '">' + n + " <b>" + b.buckets[i] + "</b></span>"
-                : '<span class="item">' + n + " <b>" + b.buckets[i] + "</b></span>";
-            }).join("");
-            h += '<div class="band-detail"><div class="bd-title">' + range + " · 共 " + fmtInt(b.total) + ' 张谱面</div>' +
-              '<div class="bd-line"><span class="bd-k">通关汇总</span>' +
-                '<span class="item">已通关 <b>' + cleared + '</b></span><span class="item">有达成率 <b>' + b.rated + '</b></span>' +
-                '<span class="item">旧版继承 <b>' + b.inh + '</b></span><span class="item">未通关 <b>' + b.fail + '</b></span>' +
-                '<span class="item">还没打 <b>' + (b.total - cleared - b.fail) + "</b></span></div>" +
-              '<div class="bd-line bd-rank-line"><span class="bd-k">Rank</span>' + (rankItems || '<span class="item">—</span>') + "</div>" +
-              '<div class="bd-line"><span class="bd-k">达成率</span>' + bucketItems + "</div>" +
-            "</div>";
-          }
+          if (open) h += bandDetailHtml(k, b);
           return h + "</div>";
         }).join("");
         var axis = '<div class="bands-axis" aria-hidden="true"><span></span>' +

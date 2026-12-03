@@ -777,6 +777,12 @@
         <section id="tab-ranking" hidden></section>
         <section id="tab-changelog" hidden>
           <article class="cl-entry">
+            <h2 class="cl-date">2026-12-03 15:58 <span class="cl-tag">· 分享链接指向镜像</span></h2>
+            <ul class="cl-list">
+              <li>官方排名「分享本页」改为分享 Render 镜像的独立排名页（gitadora-sw.onrender.com/ranking），大陆可直接打开。</li>
+            </ul>
+          </article>
+          <article class="cl-entry">
             <h2 class="cl-date">2026-12-03 15:52 <span class="cl-tag">· 镜像站与页签布局</span></h2>
             <ul class="cl-list">
               <li>新增 Render 镜像站：主站与独立排名页同步镜像至 gitadora-sw.onrender.com（排名页为其 /ranking 路径），每次发布后自动同步更新。</li>
@@ -2672,7 +2678,7 @@
          On devices with the Web Share API the system sheet is tried first;
          anything else — or a failed share — falls back to copying the link,
          with a brief 已复制 confirmation on the button. */
-      var RANK_SHARE_URL = "https://muse.ai/s/gd-gwd-ranking-sxm6lxvkvempk/GnG8NF5YGqdkC-IXOgVkfo-3VNSLAU3lvsAoXknHEIA";
+      var RANK_SHARE_URL = "https://gitadora-sw.onrender.com/ranking";
       function copyRankLink(done) {
         function legacy() {
           try {

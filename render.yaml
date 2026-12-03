@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: gitadora-sw
+    env: static
+    buildCommand: ""
+    staticPublishPath: .
+    routes:
+      - type: rewrite
+        source: /ranking
+        destination: /ranking.html

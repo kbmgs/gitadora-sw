@@ -192,6 +192,10 @@
       .md-title { font-weight: 700; flex: 1 1 180px; min-width: 0; overflow-wrap: anywhere; }
       .md-meta { color: var(--sub); font-size: 13px; font-variant-numeric: tabular-nums; white-space: nowrap; }
       .md-rate { font-weight: 800; font-variant-numeric: tabular-nums; }
+      /* FC list rows: right meta group (badge · Lv · rate) never wraps or shrinks; the title column gives way */
+      .md-right { display: inline-flex; align-items: center; gap: 8px; flex: 0 0 auto; white-space: nowrap; margin-left: auto; }
+      .md-row.fc-row { flex-wrap: nowrap; }
+      .md-row.fc-row .md-title { flex: 1 1 auto; }
       .md-fail { color: var(--red-ink); font-weight: 800; font-size: 12px; letter-spacing: 0.04em; }
       .md-group { color: var(--sub); font-size: 13px; font-weight: 800; letter-spacing: 0.06em; margin: 16px 0 2px; padding-top: 12px; border-top: 1px solid var(--line); }
       .md-group:first-child { margin-top: 6px; padding-top: 0; border-top: 0; }
@@ -283,13 +287,22 @@
       .bd-line .item b { color: var(--ink); font-variant-numeric: tabular-nums; }
       .bd-line .rank { margin-right: 2px; }
       @media (max-width: 640px) {
-        .band-detail { padding: 12px 13px; }
-        .bd-line { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px 14px; padding: 6px 0; align-items: baseline; }
+        .band-detail { padding: 14px 13px; }
+        .bd-line { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px 14px; padding: 10px 0; align-items: baseline; }
         .bd-line .bd-k { grid-column: 1 / -1; width: auto; font-size: 12.5px; font-weight: 700; }
         .bd-line .item { margin-right: 0; display: flex; align-items: baseline; justify-content: space-between; gap: 6px; white-space: nowrap; }
-        .bd-line.bd-rank-line { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 7px 8px; }
-        .bd-line.bd-rank-line .item { display: inline-flex; align-items: center; justify-content: flex-start; gap: 4px; }
+        /* Rank row joins the same 3-column grid as 通关汇总 / 达成率
+           instead of squeezing every badge into one ragged 5-column row:
+           each badge + count group takes one equal-width cell, so 6
+           groups (incl. EXC) wrap to 3 x 2; the item inherits the shared
+           space-between layout, badge left and count right-aligned like
+           the rows above and below */
+        .bd-line.bd-rank-line .item { align-items: center; }
         .bd-line.bd-rank-line .rank { margin-right: 0; }
+        /* popover-trigger counts (Rank / 达成率) get a taller tap target:
+           the item already spans its full grid-cell width, the extra
+           vertical padding makes the whole cell the trigger */
+        .bd-line .item.br-tip { padding-top: 7px; padding-bottom: 7px; }
       }
 
       /* band detail Rank / 达成率 items open a chart-list popover: one shared
@@ -497,10 +510,35 @@
 
       /* last play session */
       .lp-list { background: var(--card); border-radius: 14px; box-shadow: var(--shadow); padding: 6px 16px; }
-      .lp-row { display: flex; align-items: center; justify-content: space-between; gap: 6px 14px; flex-wrap: wrap; padding: 9px 0; border-bottom: 1px solid var(--line); }
+      .lp-row { display: flex; align-items: center; justify-content: space-between; gap: 6px 14px; flex-wrap: nowrap; padding: 9px 0; border-bottom: 1px solid var(--line); }
       .lp-row:last-child { border-bottom: 0; }
       .lp-left { display: flex; align-items: baseline; gap: 9px; flex: 1 1 auto; min-width: 0; }
-      .lp-right { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex-wrap: wrap; margin-left: auto; }
+      /* right group (rate · score · rank · FC) never wraps or shrinks; the title column gives way */
+      .lp-right { display: flex; align-items: center; justify-content: flex-end; gap: 8px; flex: 0 0 auto; flex-wrap: nowrap; white-space: nowrap; margin-left: auto; }
+      .lp-row .bd-short { display: none; }
+      /* phones: two-line rows — line 1 is time + title, the title taking the whole
+         remaining width and wrapping at word boundaries (never letter by letter);
+         line 2 holds badge · Lv on the left and the rate · score · rank · FC
+         group right-aligned at the row's right edge. display:contents flattens
+         the left group so the DOM order (time, title, badge, Lv) becomes the
+         flex order and the title's flex-basis reserves line 1 for time + title
+         alone; the right group stays a real flex item that grows to fill the
+         rest of line 2 and pushes its contents to the right end. */
+      @media (max-width: 640px) {
+        .lp-row { flex-wrap: wrap; justify-content: flex-start; row-gap: 5px; column-gap: 8px; padding: 9px 0; }
+        .lp-left { display: contents; }
+        .lp-right { flex: 1 1 auto; margin-left: auto; }
+        .lp-row .lp-time { font-size: 11px; }
+        .lp-row .lp-title { font-size: 13.5px; flex: 1 1 calc(100% - 48px); overflow-wrap: break-word; }
+        .lp-row .lp-meta { font-size: 11px; }
+        .lp-row .lp-rate { font-size: 12.5px; flex: none; white-space: nowrap; }
+        .lp-row .lp-score { font-size: 11px; flex: none; white-space: nowrap; }
+        .lp-row .badge { font-size: 9.5px; padding: 1.5px 4px; }
+        .lp-row .rank { font-size: 11px; padding: 1px 5px; flex: none; }
+        .lp-row .fc-tag { font-size: 9.5px; padding: 1.5px 5px; }
+        .lp-row .bd-full { display: none; }
+        .lp-row .bd-short { display: inline; }
+      }
       .lp-time { color: var(--faint); font-size: 13px; font-variant-numeric: tabular-nums; flex: none; }
       .lp-title { font-weight: 700; font-size: 15px; min-width: 0; overflow-wrap: anywhere; }
       .lp-left .badge, .lp-left .lp-meta { flex: none; white-space: nowrap; }
@@ -521,6 +559,14 @@
         .rk-tag.A { background: #1f5230; color: #a9e8bc; }
         .rk-tag.B { background: #6e4510; color: #ffd9a3; }
       }
+
+      /* history tab: date picker row (reuses the ranking snapshot select
+         styles) + the selected day's summary line; the record list itself
+         is the shared .lp-list / .lp-row block above */
+      .hist-controls { display: flex; align-items: center; gap: 10px 16px; flex-wrap: wrap; margin: 2px 0 10px; }
+      .hist-controls .rank-snap-wrap { margin-left: 0; }
+      .hist-summary { color: var(--sub); font-size: 13.5px; margin: 0 2px 12px; font-variant-numeric: tabular-nums; }
+      .hist-summary b { color: var(--ink); font-weight: 800; }
 
       /* rec tabs */
       .rec-table { background: var(--card); border-radius: 14px; box-shadow: var(--shadow); padding: 6px 14px; }
@@ -760,6 +806,7 @@
 
       <nav class="tabs">
         <button class="tab active" type="button" data-tab="overview">总览</button>
+        <button class="tab" type="button" data-tab="history">历史游玩记录</button>
         <button class="tab" type="button" data-tab="skill">Skill 明细</button>
         <button class="tab" type="button" data-tab="songs">全部曲目</button>
         <button class="tab" type="button" data-tab="rec8750">目标曲・8750分段</button>
@@ -770,12 +817,22 @@
 
       <main>
         <section id="tab-overview"></section>
+        <section id="tab-history" hidden></section>
         <section id="tab-skill" hidden></section>
         <section id="tab-songs" hidden></section>
         <section id="tab-rec8750" hidden></section>
         <section id="tab-rec9000" hidden></section>
         <section id="tab-ranking" hidden></section>
         <section id="tab-changelog" hidden>
+          <article class="cl-entry">
+            <h2 class="cl-date">2026-12-03 17:04 <span class="cl-tag">· 历史记录页签与排版优化</span></h2>
+            <ul class="cl-list">
+              <li>新增「历史游玩记录」页签（位于「总览」右侧第一个）：按日期下拉查看各游玩日的逐条记录，行样式与上次游玩记录一致；每日自动更新会把新的游玩日追加归档（官网历史窗口仅保留最近 20 条，靠历次抓取累积）。</li>
+              <li>Skill 明细：候补统一移到正选 25 + 25 之后，仍分 HOT / 旧曲两组。</li>
+              <li>FC 曲数列表每行末尾新增达成率（不带 Rank 徽章）。</li>
+              <li>手机端排版优化：难度覆盖展开面板 Rank 行改等宽 3 列网格；游玩记录行（上次游玩记录弹层与历史页签）改两行式——曲名占满第一行，第二行难度 · Lv 在左、达成率 · 分数 · Rank · FC 右对齐。</li>
+            </ul>
+          </article>
           <article class="cl-entry">
             <h2 class="cl-date">2026-12-03 15:58 <span class="cl-tag">· 分享链接指向镜像</span></h2>
             <ul class="cl-list">
@@ -1061,13 +1118,15 @@
       function getSD(mode) { if (!sdCache[mode]) sdCache[mode] = computeSkill(mode); return sdCache[mode]; }
 
       /* ================= OVERVIEW ================= */
-      /* last play day per mode, chronological rows: [time, title, diff, lv, rate, score, rank, fc].
+      /* play history grouped by mode + date (newest day first); rows are
+         chronological: [time, title, diff, lv, rate, score, rank, fc].
          DM: 2026-11-30 (Mon), 10 plays. GF: 2026-11-11 (Wed), 20 plays, all BASS
-         (scraped from the playdata history GF tab on 2026-12-03). */
-      var LAST_PLAY = {
-        DM: {
-          date: "2026-11-30", weekday: "周一",
-          plays: [
+         (scraped from the playdata history GF tab on 2026-12-03).
+         To add a session later, prepend a { date, plays } entry to the mode's
+         list; LAST_PLAY below is derived as each mode's latest day. */
+      var PLAY_HISTORY = {
+        DM: [
+          { date: "2026-11-30", plays: [
             ["22:39", "香港☆超特急Z", "EXTREME", "6.40", "98.74%", "991,320", "SS", 1],
             ["22:41", "星夢", "EXTREME", "5.90", "99.83%", "989,250", "SS", 1],
             ["22:44", "STOP THIS TRAIN", "EXTREME", "7.05", "99.70%", "992,250", "SS", 1],
@@ -1078,11 +1137,10 @@
             ["23:34", "SIX DIMENSION", "MASTER", "9.45", "89.58%", "851,644", "S", 0],
             ["23:37", "Danse Macabre", "MASTER", "9.50", "86.24%", "806,046", "S", 0],
             ["23:41", "Snowy India", "MASTER", "9.45", "96.46%", "973,044", "SS", 1]
-          ]
-        },
-        GF: {
-          date: "2026-11-11", weekday: "周三",
-          plays: [
+          ] }
+        ],
+        GF: [
+          { date: "2026-11-11", plays: [
             ["19:58", "FOR THE FINAL", "EXTREME", "5.35", "91.66%", "921,500", "S", 0],
             ["19:59", "FOR THE FINAL", "EXTREME", "5.35", "82.85%", "705,617", "S", 0],
             ["20:01", "FOR THE FINAL", "EXTREME", "5.35", "80.82%", "641,312", "S", 0],
@@ -1103,9 +1161,72 @@
             ["20:33", "STOP THIS TRAIN", "ADVANCED", "6.25", "71.63%", "496,590", "B", 0],
             ["20:35", "STOP THIS TRAIN", "ADVANCED", "6.25", "80.05%", "552,830", "S", 0],
             ["20:37", "STOP THIS TRAIN", "ADVANCED", "6.25", "74.16%", "475,475", "A", 0]
-          ]
-        }
+          ] }
+        ]
       };
+      function playWeekday(dateStr) {
+        var p = dateStr.split("-");
+        return ["周日", "周一", "周二", "周三", "周四", "周五", "周六"][new Date(+p[0], +p[1] - 1, +p[2]).getDay()];
+      }
+      /* latest day per mode, in the shape the overview card and the stat modal use */
+      var LAST_PLAY = {};
+      ["DM", "GF"].forEach(function (m) {
+        var days = (PLAY_HISTORY[m] || []).slice().sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
+        var latest = days[0];
+        LAST_PLAY[m] = latest
+          ? { date: latest.date, weekday: playWeekday(latest.date), plays: latest.plays }
+          : { date: "", weekday: "", plays: [], pendingNote: "暂无游玩记录" };
+      });
+      /* one play-history row, shared by the overview stat modal and the
+         历史游玩记录 tab so both render identically (incl. the phone
+         two-line layout in the .lp-row CSS) */
+      var LP_DIFF_SHORT = { BASIC: "BAS", ADVANCED: "ADV", EXTREME: "EXT", MASTER: "MAS" };
+      function lpRowHtml(r) {
+        return '<div class="lp-row"><span class="lp-left"><span class="lp-time">' + r[0] + '</span>' +
+          '<span class="lp-title">' + esc(r[1]) + '</span>' +
+          '<span class="badge ' + r[2] + '"><span class="bd-full">' + r[2] + '</span><span class="bd-short">' + LP_DIFF_SHORT[r[2]] + '</span></span>' +
+          '<span class="lp-meta">Lv ' + r[3] + '</span></span>' +
+          '<span class="lp-right"><span class="lp-rate">' + r[4] + '</span>' +
+          '<span class="lp-score">' + r[5] + '</span>' +
+          '<span class="rank ' + r[6] + '">' + r[6] + '</span>' +
+          (r[7] ? '<span class="fc-tag">FC</span>' : "") +
+        "</span></div>";
+      }
+
+      /* ================= HISTORY TAB ================= */
+      /* selected history date per mode; null = latest day */
+      var histDateSel = { DM: null, GF: null };
+      function renderHistory() {
+        var mode = state.mode;
+        var el = document.getElementById("tab-history");
+        var days = (PLAY_HISTORY[mode] || []).slice().sort(function (a, b) { return a.date < b.date ? 1 : a.date > b.date ? -1 : 0; });
+        if (!days.length) {
+          el.innerHTML = '<p class="empty-note">' + (mode === "DM" ? "DrumMania" : "GuitarFreaks") + " 暂无游玩记录。</p>";
+          return;
+        }
+        var sel = histDateSel[mode];
+        var cur = null;
+        days.forEach(function (d) { if (d.date === sel) cur = d; });
+        if (!cur) { cur = days[0]; histDateSel[mode] = cur.date; }
+        var opts = days.map(function (d) {
+          return '<option value="' + d.date + '"' + (d.date === cur.date ? " selected" : "") + ">" +
+            d.date + "（" + playWeekday(d.date) + "）· 共 " + d.plays.length + " 条</option>";
+        }).join("");
+        var plays = cur.plays.slice().sort(function (a, b) { return a[0] < b[0] ? -1 : a[0] > b[0] ? 1 : 0; });
+        var fcN = 0, excN = 0;
+        plays.forEach(function (r) { if (r[7]) fcN++; if (parseFloat(r[4]) >= 100) excN++; });
+        var summary = "共 <b>" + plays.length + "</b> 条 · FC <b>" + fcN + "</b> 条" +
+          (excN ? " · EXCELLENT <b>" + excN + "</b> 条" : "");
+        el.innerHTML =
+          '<div class="hist-controls"><span class="rank-snap-wrap"><label class="rank-snap-label" for="histDateSel">日期</label>' +
+          '<select class="rank-snap-sel" id="histDateSel">' + opts + "</select></span></div>" +
+          '<p class="hist-summary">' + summary + "</p>" +
+          '<div class="lp-list">' + plays.map(lpRowHtml).join("") + "</div>";
+        document.getElementById("histDateSel").addEventListener("change", function () {
+          histDateSel[mode] = this.value;
+          renderHistory();
+        });
+      }
       var openBands = {};
       /* player profile from the official GITADORA profile page; name/title/ID fixed, records follow the mode */
       var PROFILE = {
@@ -1842,6 +1963,14 @@
         var fcSongSet = {};
         FC_DM.forEach(function (it) { fcSongSet[it.t] = 1; });
         var fcSongCount = Object.keys(fcSongSet).length;
+        /* achievement rate per DM chart (same title|diff|lv key as FC_DM), for the FC list rows */
+        var fcRateByKey = {};
+        charts.forEach(function (c) {
+          if ((c.part === 0 || c.part === 1) && c.kind === "rated") {
+            var fk = songs[c.si][0] + "|" + DIFF_NAME[c.diff] + "|" + c.lv.toFixed(2);
+            if (!(fk in fcRateByKey)) fcRateByKey[fk] = c.rate;
+          }
+        });
         var byTitle = function (a, b) { return songs[a][0].localeCompare(songs[b][0], "ja"); };
         var byLv = function (a, b) { return b.lv - a.lv || songs[a.si][0].localeCompare(songs[b.si][0], "ja"); };
         ratedList.sort(function (a, b) { return b.rate - a.rate || byLv(a, b); });
@@ -1895,17 +2024,7 @@
           },
           lastplay: {
             title: "上次游玩记录 · " + LAST_PLAY[mode].date + "（" + LAST_PLAY[mode].weekday + "）", unit: "条",
-            html: LAST_PLAY[mode].plays.length ? LAST_PLAY[mode].plays.map(function (r) {
-              return '<div class="lp-row"><span class="lp-left"><span class="lp-time">' + r[0] + '</span>' +
-                '<span class="lp-title">' + esc(r[1]) + '</span>' +
-                '<span class="badge ' + r[2] + '">' + r[2] + '</span>' +
-                '<span class="lp-meta">Lv ' + r[3] + '</span></span>' +
-                '<span class="lp-right"><span class="lp-rate">' + r[4] + '</span>' +
-                '<span class="lp-score">' + r[5] + '</span>' +
-                '<span class="rank ' + r[6] + '">' + r[6] + '</span>' +
-                (r[7] ? '<span class="fc-tag">FC</span>' : "") +
-              "</span></div>";
-            }).join("") : '<p class="md-note">' + LAST_PLAY[mode].pendingNote + "。</p>"
+            html: LAST_PLAY[mode].plays.length ? LAST_PLAY[mode].plays.map(lpRowHtml).join("") : '<p class="md-note">' + LAST_PLAY[mode].pendingNote + "。</p>"
           },
           fc: {
             title: "FC曲数", unit: "曲",
@@ -1916,7 +2035,9 @@
               : '<p class="md-note">最高 Lv：<b>Lv ' + PROFILE.records[mode].fcLv + '</b></p>' +
                 '<p class="md-note">判定方法：详情页 MAX COMBO 与 BEMANIWiki 谱面总音符数一致即为 FC。本作（DELTA）数据可确认 <b>' + FC_DM.length + ' 张谱面</b>（<b>' + fcSongCount + '</b> 首），按难度从大到小：</p>' +
                 FC_DM.map(function (it) {
-                  return '<div class="md-row"><span class="md-title">' + esc(it.t) + '</span><span class="badge ' + it.d + '">' + it.s + '</span><span class="md-meta">Lv ' + it.lv + "</span></div>";
+                  var fr = fcRateByKey[it.t + "|" + it.d + "|" + it.lv];
+                  return '<div class="md-row fc-row"><span class="md-title">' + esc(it.t) + '</span><span class="md-right"><span class="badge ' + it.d + '">' + it.s + '</span><span class="md-meta">Lv ' + it.lv + "</span>" +
+                    (fr != null ? '<span class="md-rate">' + fr.toFixed(2) + "%</span>" : "") + "</span></div>";
                 }).join("") +
                 '<div class="md-row"><span class="md-title">旧版继承 ' + (PROFILE.records[mode].fc - fcSongCount) + ' 曲</span><span class="md-meta">仅旧版本达成，无法逐曲确认</span></div>'
           },
@@ -2114,9 +2235,16 @@
         "</div>";
         h += rows.map(function (r) { return skRow(r.c, r.no, mode); }).join("");
         h += "</div>";
-        if (cand.length) {
-          h += '<div class="cand-head">候补（<span class="cut-tip" tabindex="0">入选线 <b class="cut-val">' + fmt2(cut) + "</b>" + cutPop(mode, which, sd, "") + "</span> 以下，离入选最近的 " + Math.min(8, cand.length) + " 张）</div>";
-          h += '<div class="sk-table">' + cand.slice(0, 8).map(function (c, i) {
+        return h;
+      }
+      function skCand(mode, which) {
+        var sd = getSD(mode);
+        var list = which === "hot" ? sd.hotList : sd.oldList;
+        var cand = which === "hot" ? sd.hotCand : sd.oldCand;
+        var cut = which === "hot" ? sd.hotCut : sd.oldCut;
+        if (!cand.length) return "";
+        var h = '<div class="tbl-head"><h3>' + (which === "hot" ? "HOT" : "旧曲") + ' 候补</h3><span class="sum"><span class="cut-tip" tabindex="0">入选线 <b class="cut-val">' + fmt2(cut) + "</b>" + cutPop(mode, which, sd, "") + "</span> 以下，离入选最近的 " + Math.min(8, cand.length) + " 张</span></div>";
+        h += '<div class="sk-table">' + cand.slice(0, 8).map(function (c, i) {
             var gap = Math.round((cut - c.skill) * 100) / 100;
             var s = songs[c.si];
             var partBadge = mode === "GF" ? ' <span class="badge part">' + (c.part === 2 ? "吉他" : "贝斯") + "</span>" : "";
@@ -2129,7 +2257,6 @@
               '<div class="sk-skill stack"><span class="sk-main">' + colorDot(c.skill) + c.skill.toFixed(2) + '</span><span class="sk-gap">差 ' + gap.toFixed(2) + "</span></div>" +
             "</div>";
           }).join("") + "</div>";
-        }
         return h;
       }
       function renderSkill() {
@@ -2137,6 +2264,8 @@
         var html = '<div class="rules-tip" tabindex="0"><span class="rules-tip-label">【规则】</span><div class="rules-pop"><p><b>计入方式</b>：每首歌只取 Skill 最高的一个谱面（GuitarFreaks 按吉他 / 贝斯分开算），再取 HOT 前 ' + g.slots.hot + " 首 + 旧曲前 " + g.slots.old + ' 首求和</p><p><b>候补</b>：入选线以下的「候补」是离挤进名单最近的谱面</p><p><b>排序</b>：点表头可按该列排序，再点一次切换升 / 降序</p><p><b>色点</b>：Skill 前的色点是「单曲 Skill ×50」对应的ネームカラー档位，和游戏里对象曲画面的色标一致：白 → 橙 → 黄 → 緑 → 青 → 紫 → 赤 → 銅 → 銀 → 金 → 虹</p></div></div>';
         html += '<div class="tbl-head"><h3>HOT ' + sd.hotList.length + '</h3><span class="sum">合计 <b>' + fmt2(sd.hotSum) + '</b> · <span class="cut-tip" tabindex="0">入选线 <b class="cut-val">' + fmt2(sd.hotCut) + "</b>" + cutPop(mode, "hot", sd, "c") + "</span></span></div>" + skTable(mode, "hot");
         html += '<div class="tbl-head"><h3>旧曲 ' + sd.oldList.length + '</h3><span class="sum">合计 <b>' + fmt2(sd.oldSum) + '</b> · <span class="cut-tip" tabindex="0">入选线 <b class="cut-val">' + fmt2(sd.oldCut) + "</b>" + cutPop(mode, "old", sd, "c") + "</span></span></div>" + skTable(mode, "old");
+        html += skCand(mode, "hot");
+        html += skCand(mode, "old");
         document.getElementById("tab-skill").innerHTML = html;
         document.querySelectorAll(".sk-row.head button").forEach(function (btn) {
           btn.addEventListener("click", function () {
@@ -2871,6 +3000,7 @@
       function renderActive() {
         closeHistPop();
         if (state.tab === "overview") renderOverview();
+        else if (state.tab === "history") renderHistory();
         else if (state.tab === "skill") renderSkill();
         else if (state.tab === "songs") renderSongs();
         else if (state.tab === "rec8750") renderRec("8750");
@@ -2881,7 +3011,7 @@
       function activateTab(name) {
         state.tab = name;
         document.querySelectorAll(".tab").forEach(function (x) { x.classList.toggle("active", x.getAttribute("data-tab") === name); });
-        ["overview", "skill", "songs", "rec8750", "rec9000", "ranking", "changelog"].forEach(function (k) {
+        ["overview", "history", "skill", "songs", "rec8750", "rec9000", "ranking", "changelog"].forEach(function (k) {
           document.getElementById("tab-" + k).hidden = k !== name;
         });
         renderActive();

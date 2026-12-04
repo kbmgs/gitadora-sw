@@ -583,7 +583,7 @@
         .rk-delta .rk-d-new { background: #1f5230; color: #a9e8bc; }
       }
 
-      /* 本期变动之最 module (any snapshot with a predecessor, computed from RANK_HIST).
+      /* 本期变动TOP5 module (any snapshot with a predecessor, computed from RANK_HIST).
          One unified grid: a header row plus paired data rows, so the i-th
          entry of the left list and the i-th entry of the right list share a
          single grid row whose height is the max of the two cells (no more
@@ -916,7 +916,7 @@
           }
         });
       }
-      /* 本期变动之最: computed live from RANK_HIST — the selected period vs the
+      /* 本期变动TOP5: computed live from RANK_HIST — the selected period vs the
          immediately previous one, players present in both; rank gain = prev
          rank - curr rank, skill gain = curr skill - prev skill; only positive
          gains, top 5 each, ties broken by the other metric. Rows carry the
@@ -991,10 +991,10 @@
         } else if (bySkill.length) {
           grid += '<h4 class="rk-mv-h">Skill 上升最多</h4>' + bySkill.map(function (r) { return rowHtml(r, false); }).join("");
         }
-        return '<div class="rk-movers"><div class="rk-mv-head"><h3>' + (title || "本期变动之最") + '</h3><span class="rk-mv-sub">' + cmp + "</span></div>" +
+        return '<div class="rk-movers"><div class="rk-mv-head"><h3>' + (title || "本期变动TOP5") + '</h3><span class="rk-mv-sub">' + cmp + "</span></div>" +
           '<div class="rk-mv-grid' + (both ? "" : " single") + '">' + grid + "</div></div>";
       }
-      /* 10日变动之最: same computation as 本期变动之最 (rankMoversHtml), but
+      /* 10日变动TOP5: same computation as 本期变动TOP5 (rankMoversHtml), but
          the baseline is the snapshot ~10 days before the selected period:
          the latest earlier snapshot whose date is ≤ (selected date − 10
          days); if no earlier snapshot reaches that far back, the earliest
@@ -1011,7 +1011,7 @@
         var base = -1;
         for (var j = 0; j < dateIdx; j++) { if (calMs(H.dates[j]) <= target) base = j; }
         if (base < 0) base = 0;
-        return rankMoversHtml(mode, dateIdx, base, "10日变动之最", "对比10日前：" + H.labels[base]);
+        return rankMoversHtml(mode, dateIdx, base, "10日变动TOP5", "对比10日前：" + H.labels[base]);
       }
       function rankHistChart(mode, p) {
         var H = RANK[mode];

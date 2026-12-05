@@ -703,6 +703,11 @@
       .hp-chart .pt-skill { fill: #2f7fe0; }
       .hp-chart .v-rank { fill: #e8442e; font-weight: 700; }
       .hp-chart .v-skill { fill: #2f7fe0; font-weight: 700; }
+      /* history chart fold: a run of unchanged periods collapses into a
+         light dashed segment with a "…" on the date axis (same as the
+         main site) */
+      .hp-chart .ln-fold { stroke-dasharray: 3.5 3.5; opacity: 0.45; }
+      .hp-chart .fold-mark { font-size: 13px; font-weight: 700; fill: var(--faint); }
       @media (prefers-color-scheme: dark) {
         .hp-chart .ln-skill { stroke: #5ea0ff; }
         .hp-chart .pt-skill { fill: #5ea0ff; }
@@ -738,8 +743,8 @@
     <script>
       "use strict";
       /* helpers (same as the main site) */
-      function fmtInt(n) { return n.toLocaleString("en-US"); }
-      function fmt2(n) { return (Math.round(n * 100) / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2 }); }
+      function fmtInt(n) { return n.toLocaleString("en-US", { useGrouping: false }); }
+      function fmt2(n) { return (Math.round(n * 100) / 100).toLocaleString("en-US", { minimumFractionDigits: 2, maximumFractionDigits: 2, useGrouping: false }); }
       function esc(s) { return String(s).replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;"); }
       var REC_PAGE_SIZES = [50, 100, 300, 0]; /* 0 = 全部 */
       var state = { mode: "DM", tab: "ranking" };
@@ -851,7 +856,7 @@
         var ds = Math.round((curr[2] - prev[2]) * 100) / 100;
         if (dr === 0 && ds === 0) return "";
         var rankPart = dr > 0 ? "名次 ↑ " + dr : dr < 0 ? "名次 ↓ " + (-dr) : "名次不变";
-        var skillPart = "分数 " + (ds < 0 ? "-" : "+") + Math.abs(ds).toFixed(2);
+        var skillPart = "分数 " + (ds < 0 ? "-" : "+") + fmt2(Math.abs(ds));
         return rankPart + " · " + skillPart;
       }
       /* rank-change arrow icon, arc style A (rising arc + arrowhead; down = vertical mirror).
@@ -886,7 +891,7 @@
         var rankHtml = dr > 0 ? '<span class="rk-d-up">' + rkArrowIcon(true) + dr + "</span>"
           : dr < 0 ? '<span class="rk-d-down">' + rkArrowIcon(false) + (-dr) + "</span>"
           : '<span class="rk-d-flat">–</span>';
-        var skillHtml = '<span class="rk-d-skill' + (ds > 0 ? " rk-d-skill-up" : "") + '">' + (ds < 0 ? "-" : "+") + Math.abs(ds).toFixed(2) + "</span>";
+        var skillHtml = '<span class="rk-d-skill' + (ds > 0 ? " rk-d-skill-up" : "") + '">' + (ds < 0 ? "-" : "+") + fmt2(Math.abs(ds)) + "</span>";
         return { rankHtml: rankHtml, skillHtml: skillHtml };
       }
       /* in-place badge refresh for a 对比 change: recomputes only the two
@@ -965,8 +970,8 @@
            list appends the player's rank in the selected snapshot
            （当前排名： n), the rank list their Skill in it （当前skill： n.nn). */
         function skillLine(r) {
-          var dTxt = (r.ds < 0 ? "-" : "+") + Math.abs(r.ds).toFixed(2);
-          return '<span class="rk-mv-val"><span class="rk-mv-line rk-mv-main rk-mv-num">' + r.ps.toFixed(2) + " → " + r.cs.toFixed(2) + "</span>" +
+          var dTxt = (r.ds < 0 ? "-" : "+") + fmt2(Math.abs(r.ds));
+          return '<span class="rk-mv-val"><span class="rk-mv-line rk-mv-main rk-mv-num">' + fmt2(r.ps) + " → " + fmt2(r.cs) + "</span>" +
             '<span class="rk-mv-line rk-mv-up rk-mv-big">（' + dTxt + "）</span>" +
             '<span class="rk-mv-extra">当前排名： ' + r.cr + "</span></span>";
         }
@@ -977,7 +982,7 @@
           return '<span class="rk-mv-val"><span class="rk-mv-line rk-mv-main ' + cls + ' rk-mv-big">' + icon +
             '<span class="rk-mv-num">' + r.pr + " → " + r.cr + "</span></span>" +
             '<span class="rk-mv-line ' + cls + '">（' + dTxt + "）</span>" +
-            '<span class="rk-mv-extra">当前skill： ' + r.cs.toFixed(2) + "</span></span>";
+            '<span class="rk-mv-extra">当前skill： ' + fmt2(r.cs) + "</span></span>";
         }
         function rowHtml(r, isRankList) {
           return '<button type="button" class="rk-mv-row" data-rkgo="' + r.cr + '">' +
@@ -1025,6 +1030,13 @@
         if (base < 0) base = 0;
         return rankMoversHtml(mode, dateIdx, base, "10日变动TOP5", "对比10日前：" + H.labels[base]);
       }
+      /* A run of ≥3 consecutive periods whose (rank, Skill) are all
+         identical folds (same treatment as the main site's chart): the
+         run's first and last periods keep their points, the middle
+         periods lose theirs and their dates, the connecting lines
+         across the gap turn into light dashed segments, and a "…"
+         sits on the date axis at the gap's midpoint. A run of only 2
+         identical periods never folds. */
       function rankHistChart(mode, p) {
         var H = RANK[mode];
         var hist = p[2].slice().sort(function (a, b) { return a[0] - b[0]; });
@@ -1037,37 +1049,80 @@
         var rPad = rMax > rMin ? (rMax - rMin) * 0.18 : 1;
         var sPad = sMax > sMin ? (sMax - sMin) * 0.18 : 1;
         var rLo = rMin - rPad, rHi = rMax + rPad, sLo = sMin - sPad, sHi = sMax + sPad;
-        function X(i) { return n === 1 ? (L + R) / 2 : L + (R - L) * i / (n - 1); }
+        /* display slots: one per plotted point, plus one {fold} slot per
+           folded run (its hi points at the run's first period, whose
+           rank/Skill the whole run shares, so the dashed segment runs
+           flat through the slot's x) */
+        var disp = [];
+        var ci = 0;
+        while (ci < n) {
+          var cj = ci;
+          while (cj + 1 < n && hist[cj + 1][1] === hist[ci][1] && hist[cj + 1][2] === hist[ci][2]) cj++;
+          if (cj - ci + 1 >= 3) {
+            disp.push({ hi: ci });
+            disp.push({ fold: true, hi: ci });
+            disp.push({ hi: cj });
+          } else {
+            for (var ck = ci; ck <= cj; ck++) disp.push({ hi: ck });
+          }
+          ci = cj + 1;
+        }
+        var m = disp.length;
+        var hasFold = disp.some(function (d) { return d.fold; });
+        function X(j) { return m === 1 ? (L + R) / 2 : L + (R - L) * j / (m - 1); }
         function YR(r) { return T + (r - rLo) / (rHi - rLo) * (B - T); }
         function YS(s) { return T + (sHi - s) / (sHi - sLo) * (B - T); }
-        function anchor(i) { return n === 1 ? "middle" : i === 0 ? "start" : i === n - 1 ? "end" : "middle"; }
+        function anchor(j) { return m === 1 ? "middle" : j === 0 ? "start" : j === m - 1 ? "end" : "middle"; }
         var s = '<svg class="hp-chart" viewBox="0 0 ' + W + " " + HH + '" role="img" aria-label="名次与 Skill 变化折线图">';
         s += '<line class="ln-rank" x1="10" y1="8" x2="28" y2="8" stroke-width="2.5"/><text x="32" y="11.5">名次</text>';
         s += '<line class="ln-skill" x1="76" y1="8" x2="94" y2="8" stroke-width="2.5"/><text x="98" y="11.5">Skill</text>';
         s += '<line class="grid" x1="' + L + '" y1="' + T + '" x2="' + R + '" y2="' + T + '"/>';
         s += '<line class="grid" x1="' + L + '" y1="' + B + '" x2="' + R + '" y2="' + B + '"/>';
-        if (n > 1) {
-          var rp = hist.map(function (h, i) { return X(i).toFixed(1) + "," + YR(h[1]).toFixed(1); }).join(" ");
-          var sp = hist.map(function (h, i) { return X(i).toFixed(1) + "," + YS(h[2]).toFixed(1); }).join(" ");
+        if (m > 1 && !hasFold) {
+          var rp = disp.map(function (d, j) { return X(j).toFixed(1) + "," + YR(hist[d.hi][1]).toFixed(1); }).join(" ");
+          var sp = disp.map(function (d, j) { return X(j).toFixed(1) + "," + YS(hist[d.hi][2]).toFixed(1); }).join(" ");
           s += '<polyline class="ln-rank" points="' + rp + '" fill="none" stroke-width="2"/>';
           s += '<polyline class="ln-skill" points="' + sp + '" fill="none" stroke-width="2"/>';
         }
-        hist.forEach(function (h, i) {
-          var x = X(i), yr = YR(h[1]), ys = YS(h[2]), a = anchor(i);
+        if (m > 1 && hasFold) {
+          for (var sj = 0; sj + 1 < m; sj++) {
+            var dA = disp[sj], dB = disp[sj + 1];
+            var segCls = (dA.fold || dB.fold) ? " ln-fold" : "";
+            s += '<line class="ln-rank' + segCls + '" x1="' + X(sj).toFixed(1) + '" y1="' + YR(hist[dA.hi][1]).toFixed(1) + '" x2="' + X(sj + 1).toFixed(1) + '" y2="' + YR(hist[dB.hi][1]).toFixed(1) + '" fill="none" stroke-width="2"/>';
+            s += '<line class="ln-skill' + segCls + '" x1="' + X(sj).toFixed(1) + '" y1="' + YS(hist[dA.hi][2]).toFixed(1) + '" x2="' + X(sj + 1).toFixed(1) + '" y2="' + YS(hist[dB.hi][2]).toFixed(1) + '" fill="none" stroke-width="2"/>';
+          }
+        }
+        disp.forEach(function (d, j) {
+          var h = hist[d.hi];
+          var x = X(j);
+          if (d.fold) {
+            s += '<text class="fold-mark" x="' + x.toFixed(1) + '" y="' + (B + 30) + '" text-anchor="middle">…</text>';
+            return;
+          }
+          var yr = YR(h[1]), ys = YS(h[2]), a = anchor(j);
           s += '<circle class="pt-rank" cx="' + x.toFixed(1) + '" cy="' + yr.toFixed(1) + '" r="3.2"/>';
           s += '<circle class="pt-skill" cx="' + x.toFixed(1) + '" cy="' + ys.toFixed(1) + '" r="3.2"/>';
-          /* rank labels always above their point, skill labels always below (fixed sides per series);
-             if the rank point sits below the skill point and the two labels would crowd the gap
-             between the points, squeeze them toward their own points to keep them apart */
-          var ry = yr - 7, sy = ys + 14;
-          if (yr > ys && ry - 7.5 < sy + 5) {
-            var need = sy + 5 - (ry - 7.5);
-            var up = Math.min(need / 2, sy - (ys + 11));
-            sy -= up; need -= up;
-            ry += Math.min(need, (yr - 4) - ry);
+          /* rank labels above their point, skill labels below (fixed sides per series).
+             When the two points sit closer than 26px vertically the labels crowd each
+             other (the skill label can land on the rank point), so force them apart
+             around the points' midpoint — rank label up, skill label down, keeping
+             ≥ ~14px clear between the two labels — nudge them apart horizontally
+             (rank left, skill right), and clamp the result inside the plot area.
+             Labels only ever move away from their natural position, never toward
+             the other point, so non-colliding slots keep their original layout. */
+          var ry = yr - 7, sy = ys + 14, rx = x, sx = x;
+          if (Math.abs(yr - ys) < 26) {
+            var mid = (yr + ys) / 2;
+            ry = Math.min(ry, mid - 10);
+            sy = Math.max(sy, mid + 17);
+            rx = x - 4; sx = x + 4;
           }
-          s += '<text class="v-rank" x="' + x.toFixed(1) + '" y="' + ry.toFixed(1) + '" text-anchor="' + a + '">' + h[1] + "</text>";
-          s += '<text class="v-skill" x="' + x.toFixed(1) + '" y="' + sy.toFixed(1) + '" text-anchor="' + a + '">' + h[2].toFixed(2) + "</text>";
+          ry = Math.max(25, Math.min(B + 4, ry));
+          sy = Math.max(T + 12, Math.min(B + 18, sy));
+          rx = Math.max(2, Math.min(W - 2, rx));
+          sx = Math.max(2, Math.min(W - 2, sx));
+          s += '<text class="v-rank" x="' + rx.toFixed(1) + '" y="' + ry.toFixed(1) + '" text-anchor="' + a + '">' + h[1] + "</text>";
+          s += '<text class="v-skill" x="' + sx.toFixed(1) + '" y="' + sy.toFixed(1) + '" text-anchor="' + a + '">' + fmt2(h[2]) + "</text>";
           s += '<text x="' + x.toFixed(1) + '" y="' + (B + 30) + '" text-anchor="' + a + '">' + H.shorts[h[0]] + "</text>";
         });
         if (n === 1) s += '<text x="150" y="162" text-anchor="middle">只有一期数据，下次更新后生成折线</text>';
@@ -1085,7 +1140,8 @@
            its row. An entry identical to its predecessor (same rank, skill
            delta +0.00 — rankDeltaText returns "") is skipped entirely: none
            of its rows render. It still serves as the comparison base for
-           the next period, and the chart above always plots every period.
+           the next period, and the chart above folds runs of ≥3 such
+           identical periods (see rankHistChart).
            The initial (earliest) period's row is likewise hidden whenever
            the player has 2+ periods and at least one later period changed
            against its predecessor — the list then holds only periods with
@@ -1104,7 +1160,7 @@
           if (i > 0 && !dt) continue;
           if (i === 0 && hist.length >= 2 && anyChanged) continue;
           var dateLabel = H.labels[h[0]];
-          html += '<span class="hp-row"><span class="hp-date">' + dateLabel + '</span><span class="hp-rs">第 ' + h[1] + " 名 · Skill " + h[2].toFixed(2) + "</span></span>";
+          html += '<span class="hp-row"><span class="hp-date">' + dateLabel + '</span><span class="hp-rs">第 ' + h[1] + " 名 · Skill " + fmt2(h[2]) + "</span></span>";
           if (h.length > 3 && h[3] !== p[0]) html += '<span class="hp-pname">当时名字：' + esc(h[3]) + "</span>";
           if (dt) html += '<span class="hp-delta">' + dt + "</span>";
         }
@@ -1143,7 +1199,7 @@
           var posCls = pos <= 3 ? " p" + pos : "";
           var delta = cmpIdx >= 0 ? rankDeltaInfo(rankMode, dateIdx, pos, cmpIdx) : null;
           var posCell = pos + (delta ? '<span class="rk-delta rk-d-pos">' + delta.rankHtml + "</span>" : "");
-          var skillCell = e.skill.toFixed(2) + (delta && delta.skillHtml ? '<span class="rk-delta rk-d-sp">' + delta.skillHtml + "</span>" : "");
+          var skillCell = fmt2(e.skill) + (delta && delta.skillHtml ? '<span class="rk-delta rk-d-sp">' + delta.skillHtml + "</span>" : "");
           return '<tr data-rkpos="' + pos + '"' + (e.me ? ' class="rk-me" id="rankRowMe"' : "") + '><td class="rk-pos' + posCls + '">' + posCell + "</td>" +
             '<td class="rk-name">' + rankNameHtml(rankMode, dateIdx, pos, e.name, e.me) + "</td>" +
             '<td class="rk-skill">' + skillCell + "</td></tr>";

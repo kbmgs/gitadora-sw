@@ -526,8 +526,8 @@
       }
       /* left cluster inside the sticky bar: pagination nav + page sizes */
       .rank-cmp-left { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 12px; flex: 1 1 auto; min-width: 0; }
-      .rank-table-cmp .pg-nav { gap: 6px; }
-      .rank-table-cmp .pg-btn { min-height: 34px; padding: 0 11px; font-size: 13px; }
+      .rank-table-cmp .pg-nav { gap: 6px; flex-wrap: nowrap; }
+      .rank-table-cmp .pg-btn { min-height: 34px; padding: 0 11px; font-size: 13px; white-space: nowrap; flex: none; }
       .rank-table-cmp .pg-btn.pg-arrow { min-width: 30px; padding: 0 6px; font-size: 11px; line-height: 1; }
       .rank-table-cmp .pg-info { font-size: 12.5px; white-space: nowrap; }
       .rank-table-cmp .pg-sizes { margin-left: 0; gap: 5px; }
@@ -539,8 +539,20 @@
         .rank-table-cmp { gap: 7px 10px; padding: 7px 0; }
         .rank-table-cmp .rank-cmp-wrap { margin-left: auto; }
         .rank-table-cmp .rank-snap-sel { max-width: 52vw; min-width: 0; }
-        .rank-table-cmp .pg-btn { padding: 0 9px; }
-        .rank-table-cmp .pg-btn.pg-arrow { padding: 0 5px; min-width: 27px; }
+        /* phone: keep the whole page nav (首页 / ◀ / page info / ▶ / 末页)
+           on a single line — compact buttons and page info so 末页 no
+           longer wraps onto its own row */
+        .rank-table-cmp .rank-cmp-left { flex: 1 1 100%; }
+        .rank-table-cmp .pg-nav { gap: 5px; flex-wrap: nowrap; }
+        .rank-table-cmp .pg-btn { padding: 0 8px; font-size: 12.5px; }
+        .rank-table-cmp .pg-btn.pg-arrow { padding: 0 4px; min-width: 26px; }
+        .rank-table-cmp .pg-info { font-size: 11.5px; }
+      }
+      @media (max-width: 380px) {
+        .rank-table-cmp .pg-nav { gap: 4px; }
+        .rank-table-cmp .pg-btn { padding: 0 6px; }
+        .rank-table-cmp .pg-btn.pg-arrow { min-width: 24px; padding: 0 3px; }
+        .rank-table-cmp .pg-info { font-size: 11px; }
       }
       .rank-tbl { width: 100%; border-collapse: collapse; table-layout: fixed; }
       .rank-tbl th.rk-pos-h { width: 74px; }
